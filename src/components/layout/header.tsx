@@ -13,6 +13,7 @@ import {
   InfoIcon,
   ListChecksIcon,
   MapPinIcon,
+  MenuIcon,
   NewspaperIcon,
   RouteIcon,
   SparklesIcon,
@@ -29,6 +30,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { LanguageSwitcher } from "./language-switcher";
 import { getRegions, localize } from "@/data";
@@ -188,13 +198,79 @@ export function Header({ locale, dictionary }: HeaderProps) {
 
         <div className="flex shrink-0 items-center gap-1.5">
           <LanguageSwitcher locale={locale} dictionary={dictionary} variant="header" />
-          <Link href={trialHref} className={trialClasses} aria-label={dictionary.nav.bookFreeTrial}>
+          <Link
+            href={trialHref}
+            className={`${trialClasses} hidden lg:inline-flex`}
+            aria-label={dictionary.nav.bookFreeTrial}
+          >
             {compact[locale].trial}
           </Link>
+
+          <div className="lg:hidden">
+            <Sheet>
+              <SheetTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-ivory hover:bg-white/10 hover:text-ivory"
+                    aria-label={dictionary.nav.openMenu}
+                  >
+                    <MenuIcon className="size-5" aria-hidden="true" />
+                  </Button>
+                }
+              />
+              <SheetContent
+                side={locale === "ar" ? "left" : "right"}
+                closeLabel={dictionary.nav.closeMenu}
+                className="overflow-y-auto bg-ivory p-0 text-deep"
+              >
+                <SheetHeader className="border-b border-deep/10 bg-deep-2 p-5 text-ivory">
+                  <SheetTitle className="font-display text-xl text-ivory">
+                    {dictionary.meta.shortName}
+                  </SheetTitle>
+                  <SheetDescription className="text-ivory/70">
+                    {dictionary.meta.siteName}
+                  </SheetDescription>
+                </SheetHeader>
+                <div className="space-y-6 p-5">
+                  <nav className="space-y-5" aria-label={dictionary.a11y.primaryNavigation}>
+                    <Link href={homeHref} className="block font-display text-lg">
+                      {dictionary.nav.home}
+                    </Link>
+                    {groups.map((group) => (
+                      <div key={group.label} className="space-y-2 border-t border-deep/10 pt-4">
+                        <p className="eyebrow">{group.label}</p>
+                        {group.items.map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            className="block rounded-md px-2 py-1.5 text-sm text-deep/80 hover:bg-deep/5 hover:text-deep"
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
+                      </div>
+                    ))}
+                    <div className="space-y-2 border-t border-deep/10 pt-4">
+                      {directLinks.map((item) => (
+                        <Link key={item.href} href={item.href} className="block font-display text-lg">
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </nav>
+                  <Link href={trialHref} className={`${trialClasses} w-full`}>
+                    {dictionary.nav.bookFreeTrial}
+                  </Link>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
 
-      <div className="border-t border-white/10">
+      <div className="hidden border-t border-white/10 lg:block">
         <nav
           className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-3 py-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-1.5 sm:px-6 [&::-webkit-scrollbar]:hidden lg:justify-center lg:px-8"
           aria-label={dictionary.a11y.primaryNavigation}
