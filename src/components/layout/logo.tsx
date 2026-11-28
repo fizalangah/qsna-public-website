@@ -6,10 +6,14 @@ type LogoProps = {
   locale: Locale;
   label: string;
   compact?: boolean;
+  responsive?: boolean;
   invert?: boolean;
 };
 
-export function Logo({ locale, label, compact = false, invert = false }: LogoProps) {
+export function Logo({ locale, label, compact = false, responsive = false, invert = false }: LogoProps) {
+  const badgeSize = compact ? "size-10" : responsive ? "size-10 sm:size-12" : "size-12";
+  const markSize = compact ? "size-7" : responsive ? "size-7 sm:size-8" : "size-8";
+
   return (
     <Link
       href={localePath(locale)}
@@ -17,11 +21,11 @@ export function Logo({ locale, label, compact = false, invert = false }: LogoPro
       aria-label={label}
     >
       <span
-        className={`relative grid shrink-0 place-items-center rounded-[14px] border border-gold/45 bg-gradient-to-br from-deep/90 via-deep/70 to-deep/40 shadow-[0_14px_34px_-16px_rgba(7,25,20,0.95)] transition-transform duration-300 group-hover:-translate-y-0.5 ${compact ? "size-10" : "size-12"}`}
+        className={`relative grid shrink-0 place-items-center rounded-[14px] border border-gold/45 bg-gradient-to-br from-deep/90 via-deep/70 to-deep/40 shadow-[0_14px_34px_-16px_rgba(7,25,20,0.95)] transition-transform duration-300 group-hover:-translate-y-0.5 ${badgeSize}`}
       >
         <svg
           viewBox="0 0 48 48"
-          className={compact ? "size-7" : "size-8"}
+          className={markSize}
           aria-hidden="true"
           focusable="false"
         >
@@ -52,7 +56,7 @@ export function Logo({ locale, label, compact = false, invert = false }: LogoPro
         </svg>
       </span>
       {!compact && (
-        <span className="flex flex-col leading-tight">
+        <span className={`flex-col leading-tight ${responsive ? "hidden sm:flex" : "flex"}`}>
           <span
             className={`font-display text-[1.35rem] font-extrabold tracking-[0.1em] ${invert ? "text-ivory" : "text-deep"}`}
           >

@@ -17,7 +17,7 @@ import type { Dictionary } from "@/i18n";
 type LanguageSwitcherProps = {
   locale: Locale;
   dictionary: Dictionary;
-  variant?: "header" | "mobile";
+  variant?: "header" | "mobile" | "compact";
 };
 
 export function LanguageSwitcher({ locale, dictionary, variant = "header" }: LanguageSwitcherProps) {
@@ -48,26 +48,30 @@ export function LanguageSwitcher({ locale, dictionary, variant = "header" }: Lan
             className={
               variant === "header"
                 ? "gap-1.5 rounded-full border border-deep/15 bg-white/5 px-3 text-ivory hover:bg-white/10 hover:text-ivory"
-                : "w-full justify-between rounded-md border border-deep/15 px-3 text-deep"
+                : variant === "compact"
+                  ? "size-9 justify-center rounded-full border border-deep/15 bg-white/5 px-0 text-ivory hover:bg-white/10 hover:text-ivory"
+                  : "w-full justify-between rounded-md border border-deep/15 px-3 text-deep"
             }
             aria-label={`${dictionary.a11y.chooseLanguage}: ${localeNames[locale]}`}
           >
             <span className="inline-flex items-center gap-2">
               <LanguagesIcon className="size-4" aria-hidden="true" />
-              <span>{localeNames[locale]}</span>
+              {variant !== "compact" && <span>{localeNames[locale]}</span>}
             </span>
-            <ChevronDownIcon className="size-3.5 opacity-70" aria-hidden="true" />
+            {variant !== "compact" && <ChevronDownIcon className="size-3.5 opacity-70" aria-hidden="true" />}
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="min-w-44">
+      <DropdownMenuContent align="end" className="min-w-40 rounded-xl bg-ivory p-1.5 text-deep shadow-[0_24px_60px_-24px_rgba(7,25,20,0.5)]">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>{dictionary.nav.language}</DropdownMenuLabel>
+          <DropdownMenuLabel className="px-2 py-1.5 text-[0.6rem] font-bold tracking-[0.16em] text-deep/70 uppercase">
+            {dictionary.nav.language}
+          </DropdownMenuLabel>
           {locales.map((option) => (
             <DropdownMenuItem
               key={option}
               onClick={() => switchLocale(option)}
-              className="focus:bg-deep/5 focus:text-deep"
+              className="rounded-lg px-2 py-1.5 text-[13px] focus:bg-deep/5 focus:text-deep"
             >
               <span className="flex-1">{localeNames[option]}</span>
               {option === locale && <CheckIcon className="size-4 text-mid" aria-hidden="true" />}

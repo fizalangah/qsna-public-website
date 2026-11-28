@@ -41,7 +41,27 @@ type HeaderProps = {
 };
 
 type NavItem = { label: string; href: string };
-type NavGroup = { label: string; icon: LucideIcon; items: NavItem[] };
+type TopLink = { label: string; compactLabel: string; href: string };
+type NavGroup = { label: string; compactLabel: string; items: NavItem[] };
+type CompactLabels = {
+  home: string;
+  courses: string;
+  global: string;
+  about: string;
+  resources: string;
+  pricing: string;
+  contact: string;
+  trial: string;
+};
+
+const compact: Record<Locale, CompactLabels> = {
+  en: { home: "Home", courses: "Courses", global: "Global", about: "About", resources: "Resources", pricing: "Pricing", contact: "Contact", trial: "Free Trial" },
+  fr: { home: "Accueil", courses: "Cours", global: "Régions", about: "À propos", resources: "Ressources", pricing: "Tarifs", contact: "Contact", trial: "Essai" },
+  es: { home: "Inicio", courses: "Cursos", global: "Regiones", about: "Acerca de", resources: "Recursos", pricing: "Precios", contact: "Contacto", trial: "Prueba" },
+  de: { home: "Start", courses: "Kurse", global: "Regionen", about: "Über uns", resources: "Ressourcen", pricing: "Preise", contact: "Kontakt", trial: "Probe" },
+  ar: { home: "الرئيسية", courses: "الدورات", global: "المناطق", about: "عن", resources: "المصادر", pricing: "الأسعار", contact: "اتصل", trial: "تجربة" },
+  pt: { home: "Início", courses: "Cursos", global: "Regiões", about: "Sobre", resources: "Recursos", pricing: "Preços", contact: "Contacto", trial: "Teste" },
+};
 
 const regionFlags: Record<string, string> = {
   usa: "🇺🇸",
@@ -87,15 +107,15 @@ export function Header({ locale, dictionary }: HeaderProps) {
 
   function navLinkClass(href?: string, active = false) {
     const highlighted = active || (href ? isActive(href) : false);
-    return `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium transition-colors xl:px-3 xl:text-[15px] ${
-      highlighted ? "bg-white/10 text-ivory" : "text-ivory/85 hover:bg-white/10 hover:text-ivory"
+    return `inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-[11px] font-semibold transition-colors sm:px-2.5 sm:text-xs xl:px-3 xl:text-[13px] ${
+      highlighted ? "bg-white/10 text-ivory" : "text-ivory/90 hover:bg-white/10 hover:text-ivory"
     }`;
   }
 
   const groups: NavGroup[] = [
     {
       label: dictionary.nav.courses,
-      icon: BookOpenIcon,
+      compactLabel: compact[locale].courses,
       items: [
         { label: dictionary.nav.allCourses, href: localePath(locale, "courses") },
         { label: dictionary.nav.learningPaths, href: localePath(locale, "learning-paths") },
@@ -108,7 +128,7 @@ export function Header({ locale, dictionary }: HeaderProps) {
     },
     {
       label: dictionary.nav.globalClasses,
-      icon: Globe2Icon,
+      compactLabel: compact[locale].global,
       items: [
         { label: dictionary.regions.indexLabel, href: localePath(locale, "global-classes") },
         ...regions.map((region) => ({
@@ -119,7 +139,7 @@ export function Header({ locale, dictionary }: HeaderProps) {
     },
     {
       label: dictionary.nav.about,
-      icon: InfoIcon,
+      compactLabel: compact[locale].about,
       items: [
         { label: dictionary.nav.aboutUs, href: localePath(locale, "about") },
         { label: dictionary.nav.faculty, href: localePath(locale, "teachers") },
@@ -129,7 +149,7 @@ export function Header({ locale, dictionary }: HeaderProps) {
     },
     {
       label: dictionary.nav.resources,
-      icon: FolderOpenIcon,
+      compactLabel: compact[locale].resources,
       items: [
         { label: dictionary.nav.blogArticles, href: localePath(locale, "blog") },
         { label: dictionary.nav.studentResources, href: localePath(locale, "student-resources") },
@@ -138,106 +158,127 @@ export function Header({ locale, dictionary }: HeaderProps) {
     },
   ];
 
-  const directLinks: NavItem[] = [
-    { label: dictionary.nav.pricing, href: localePath(locale, "pricing") },
-    { label: dictionary.nav.contact, href: localePath(locale, "contact") },
+  const directLinks: TopLink[] = [
+    {
+      label: dictionary.nav.pricing,
+      compactLabel: compact[locale].pricing,
+      href: localePath(locale, "pricing"),
+    },
+    {
+      label: dictionary.nav.contact,
+      compactLabel: compact[locale].contact,
+      href: localePath(locale, "contact"),
+    },
   ];
 
   const homeHref = localePath(locale);
   const trialHref = localePath(locale, "free-trial");
   const trialClasses =
-    "inline-flex h-10 items-center justify-center rounded-full bg-gold px-4 text-xs font-bold tracking-wide text-deep-2 transition-colors hover:bg-[#c49a52] xl:h-11 xl:px-5 xl:text-sm";
+    "inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-gold px-3 text-[11px] font-bold tracking-wide text-deep-2 transition-colors hover:bg-[#c49a52] sm:h-10 sm:px-4 sm:text-xs xl:h-10 xl:px-4 xl:text-[13px]";
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-deep-2/95 text-ivory shadow-[0_12px_35px_-28px_rgba(0,0,0,0.9)] backdrop-blur-md">
-      <div className="mx-auto flex h-18 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-17 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         <Logo
           locale={locale}
           label={`${dictionary.meta.siteName} — ${dictionary.nav.home}`}
+          responsive
           invert
         />
 
+        <div className="flex shrink-0 items-center gap-1.5">
+          <LanguageSwitcher locale={locale} dictionary={dictionary} variant="header" />
+          <Link href={trialHref} className={trialClasses} aria-label={dictionary.nav.bookFreeTrial}>
+            {compact[locale].trial}
+          </Link>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10">
         <nav
-          className="flex min-w-0 flex-1 items-center justify-end gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:justify-center lg:gap-3 xl:gap-4"
+          className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-3 py-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-1.5 sm:px-6 [&::-webkit-scrollbar]:hidden lg:justify-center lg:px-8"
           aria-label={dictionary.a11y.primaryNavigation}
         >
-          <Link href={homeHref} className={navLinkClass(homeHref)}>
-            {dictionary.nav.home}
+          <Link
+            href={homeHref}
+            className={navLinkClass(homeHref)}
+            aria-label={dictionary.nav.home}
+            title={dictionary.nav.home}
+          >
+            {compact[locale].home}
           </Link>
-          {groups.map((group) => {
-            const GroupIcon = group.icon;
-            return (
-              <DropdownMenu key={group.label}>
-                <DropdownMenuTrigger
-                  openOnHover
-                  delay={60}
-                  closeDelay={160}
-                  render={
-                    <button
-                      type="button"
-                      className={navLinkClass(undefined, group.items.some((item) => isActive(item.href)))}
-                    >
-                      <GroupIcon className="hidden size-4 text-ivory/85 xl:block" aria-hidden="true" />
-                      {group.label}
-                      <ChevronDownIcon className="size-3.5 opacity-70" aria-hidden="true" />
-                    </button>
-                  }
-                />
-                <DropdownMenuContent
-                  align="start"
-                  className={`${
-                    group.label === dictionary.nav.globalClasses
-                      ? "max-h-none min-w-72 overflow-y-visible"
-                      : "max-h-[min(28rem,70vh)] min-w-72 overflow-y-auto"
-                  } rounded-2xl bg-ivory p-2 text-deep shadow-[0_24px_60px_-24px_rgba(7,25,20,0.5)]`}
-                >
-                  <DropdownMenuGroup>
-                    {group.label !== dictionary.nav.globalClasses && (
-                      <>
-                        <DropdownMenuLabel className="px-2.5 py-2 text-[0.65rem] font-bold tracking-[0.16em] text-deep/70 uppercase">
-                          {group.label}
-                        </DropdownMenuLabel>
-                        <DropdownMenuSeparator className="-mx-2 my-1.5 bg-deep/10" />
-                      </>
-                    )}
-                    {group.items.map((item) => {
-                      const ItemIcon = iconForHref(item.href);
-                      const flag = flagForHref(item.href);
-                      return (
-                        <DropdownMenuItem
-                          key={item.href}
-                          render={<Link href={item.href} />}
-                          className="gap-2.5 rounded-xl px-2.5 py-2 text-[15px] text-deep focus:bg-deep/5 focus:text-deep"
-                        >
-                          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-deep/10 text-deep transition-colors group-focus/dropdown-menu-item:bg-deep/15 group-data-[highlighted]/dropdown-menu-item:bg-deep/15">
-                            {flag ? (
-                              <span className="text-base leading-none" aria-hidden="true">
-                                {flag}
-                              </span>
-                            ) : (
-                              <ItemIcon className="size-4" aria-hidden="true" />
-                            )}
-                          </span>
-                          <span className="truncate">{item.label}</span>
-                        </DropdownMenuItem>
-                      );
-                    })}
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            );
-          })}
+          {groups.map((group) => (
+            <DropdownMenu key={group.label}>
+              <DropdownMenuTrigger
+                openOnHover
+                delay={60}
+                closeDelay={160}
+                render={
+                  <button
+                    type="button"
+                    className={navLinkClass(undefined, group.items.some((item) => isActive(item.href)))}
+                    aria-label={group.label}
+                    title={group.label}
+                  >
+                    {group.compactLabel}
+                    <ChevronDownIcon className="size-3.5 opacity-70" aria-hidden="true" />
+                  </button>
+                }
+              />
+              <DropdownMenuContent
+                align="start"
+                className={`${
+                  group.label === dictionary.nav.globalClasses
+                    ? "max-h-none min-w-56 overflow-y-visible"
+                    : "max-h-[min(24rem,65vh)] min-w-56 overflow-y-auto"
+                } rounded-xl bg-ivory p-1.5 text-deep shadow-[0_24px_60px_-24px_rgba(7,25,20,0.5)]`}
+              >
+                <DropdownMenuGroup>
+                  {group.label !== dictionary.nav.globalClasses && (
+                    <>
+                      <DropdownMenuLabel className="px-2 py-1.5 text-[0.6rem] font-bold tracking-[0.16em] text-deep/70 uppercase">
+                        {group.label}
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator className="-mx-1.5 my-1 bg-deep/10" />
+                    </>
+                  )}
+                  {group.items.map((item) => {
+                    const ItemIcon = iconForHref(item.href);
+                    const flag = flagForHref(item.href);
+                    return (
+                      <DropdownMenuItem
+                        key={item.href}
+                        render={<Link href={item.href} />}
+                        className="gap-2 rounded-lg px-2 py-1.5 text-[13px] text-deep focus:bg-deep/5 focus:text-deep"
+                      >
+                        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-deep/10 text-deep transition-colors group-focus/dropdown-menu-item:bg-deep/15 group-data-[highlighted]/dropdown-menu-item:bg-deep/15">
+                          {flag ? (
+                            <span className="text-sm leading-none" aria-hidden="true">
+                              {flag}
+                            </span>
+                          ) : (
+                              <ItemIcon className="size-3.5" aria-hidden="true" />
+                          )}
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ))}
           {directLinks.map((item) => (
-            <Link key={item.href} href={item.href} className={navLinkClass(item.href)}>
-              {item.label}
+            <Link
+              key={item.href}
+              href={item.href}
+              className={navLinkClass(item.href)}
+              aria-label={item.label}
+              title={item.label}
+            >
+              {item.compactLabel}
             </Link>
           ))}
-          <div className="shrink-0">
-            <LanguageSwitcher locale={locale} dictionary={dictionary} />
-          </div>
-          <Link href={trialHref} className={`${trialClasses} shrink-0`}>
-            {dictionary.nav.bookFreeTrial}
-          </Link>
         </nav>
       </div>
       <div className="h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
