@@ -98,10 +98,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               ))}
             </div>
           </div>
-          <div className="relative hidden min-h-[32rem] lg:block">
+          <div className="relative min-h-[28rem] lg:min-h-[32rem]">
             <div className="absolute inset-6 rounded-[2.5rem] bg-gradient-to-br from-gold/20 via-transparent to-mid/25 blur-2xl" aria-hidden="true" />
             <div className="float-soft relative rounded-[2rem] border border-white/15 bg-white/[0.07] p-3 shadow-[0_45px_100px_-45px_rgba(0,0,0,0.95)] backdrop-blur-xl">
-              <div className="rounded-[1.5rem] border border-white/10 bg-gradient-to-b from-[#214F3F]/95 to-[#0D2C22]/95 p-7">
+              <div className="rounded-[1.5rem] border border-white/10 bg-gradient-to-b from-[#214F3F]/95 to-[#0D2C22]/95 p-5 sm:p-7">
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[0.65rem] font-bold tracking-[0.16em] text-gold uppercase">
                     QSNA

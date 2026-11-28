@@ -13,7 +13,6 @@ import {
   InfoIcon,
   ListChecksIcon,
   MapPinIcon,
-  MenuIcon,
   NewspaperIcon,
   RouteIcon,
   SparklesIcon,
@@ -30,15 +29,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
 import { Logo } from "./logo";
 import { LanguageSwitcher } from "./language-switcher";
 import { getRegions, localize } from "@/data";
@@ -97,7 +87,7 @@ export function Header({ locale, dictionary }: HeaderProps) {
 
   function navLinkClass(href?: string, active = false) {
     const highlighted = active || (href ? isActive(href) : false);
-    return `inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium transition-colors xl:px-3 xl:text-[15px] ${
+    return `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium transition-colors xl:px-3 xl:text-[15px] ${
       highlighted ? "bg-white/10 text-ivory" : "text-ivory/85 hover:bg-white/10 hover:text-ivory"
     }`;
   }
@@ -160,7 +150,7 @@ export function Header({ locale, dictionary }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-deep-2/95 text-ivory shadow-[0_12px_35px_-28px_rgba(0,0,0,0.9)] backdrop-blur-md">
-      <div className="relative mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-18 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
         <Logo
           locale={locale}
           label={`${dictionary.meta.siteName} — ${dictionary.nav.home}`}
@@ -168,7 +158,7 @@ export function Header({ locale, dictionary }: HeaderProps) {
         />
 
         <nav
-          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 lg:flex xl:gap-1"
+          className="flex min-w-0 flex-1 items-center justify-end gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:justify-center lg:gap-3 xl:gap-4"
           aria-label={dictionary.a11y.primaryNavigation}
         >
           <Link href={homeHref} className={navLinkClass(homeHref)}>
@@ -242,79 +232,13 @@ export function Header({ locale, dictionary }: HeaderProps) {
               {item.label}
             </Link>
           ))}
-        </nav>
-
-        <div className="hidden items-center gap-2 lg:flex">
-          <LanguageSwitcher locale={locale} dictionary={dictionary} />
-          <Link href={trialHref} className={trialClasses}>
+          <div className="shrink-0">
+            <LanguageSwitcher locale={locale} dictionary={dictionary} />
+          </div>
+          <Link href={trialHref} className={`${trialClasses} shrink-0`}>
             {dictionary.nav.bookFreeTrial}
           </Link>
-        </div>
-
-        <div className="lg:hidden">
-          <Sheet>
-            <SheetTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-ivory hover:bg-white/10 hover:text-ivory"
-                  aria-label={dictionary.nav.openMenu}
-                >
-                  <MenuIcon className="size-5" aria-hidden="true" />
-                </Button>
-              }
-            />
-            <SheetContent
-              side={locale === "ar" ? "left" : "right"}
-              closeLabel={dictionary.nav.closeMenu}
-              className="overflow-y-auto bg-ivory p-0 text-deep"
-            >
-              <SheetHeader className="border-b border-deep/10 bg-deep-2 p-5 text-ivory">
-                <SheetTitle className="font-display text-xl text-ivory">
-                  {dictionary.meta.shortName}
-                </SheetTitle>
-                <SheetDescription className="text-ivory/70">
-                  {dictionary.meta.siteName}
-                </SheetDescription>
-              </SheetHeader>
-              <div className="space-y-6 p-5">
-                <div className="sm:hidden">
-                  <LanguageSwitcher locale={locale} dictionary={dictionary} variant="mobile" />
-                </div>
-                <nav className="space-y-5" aria-label={dictionary.nav.openMenu}>
-                  <Link href={homeHref} className="block font-display text-lg">
-                    {dictionary.nav.home}
-                  </Link>
-                  {groups.map((group) => (
-                    <div key={group.label} className="space-y-2 border-t border-deep/10 pt-4">
-                      <p className="eyebrow">{group.label}</p>
-                      {group.items.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          className="block rounded-md px-2 py-1.5 text-sm text-deep/80 hover:bg-deep/5 hover:text-deep"
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
-                    </div>
-                  ))}
-                  <div className="space-y-2 border-t border-deep/10 pt-4">
-                    {directLinks.map((item) => (
-                      <Link key={item.href} href={item.href} className="block font-display text-lg">
-                        {item.label}
-                      </Link>
-                    ))}
-                  </div>
-                </nav>
-                <Link href={trialHref} className={`${trialClasses} flex w-full`}>
-                  {dictionary.nav.bookFreeTrial}
-                </Link>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
+        </nav>
       </div>
       <div className="h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
     </header>
